@@ -117,8 +117,22 @@ Typical run artifacts are written under `runs/<name>/`:
 - `summary.json`
 - `comparison/performance.csv` when comparison is enabled
 
+## Data 
+
+* Preprocessed data used for training the foundation model is available for download at [here](https://sid.erda.dk/cgi-sid/ls.py?share_id=FXbopEQZlB)
+
 ## Notes
 
 - The release packaging adds an `AE` implementation because the original `utils.py` import surface expected it.
 - The canonical clustering implementation now imports `HDBSCAN` from the standalone package when available, which matches the declared dependency set.
 - Original notebooks remain in place and should continue to work through the root compatibility modules.
+
+## Citation
+Kindly use the following BibTeX entry if you use the code or data for your work.
+```
+@article{qiu2026deep-spike,
+    title={DeepSpike: Foundation Model-based  Pipeline for Large-Scale Spike Sorting of Neural Activity},
+    author={Renxiang Qiu and Michael Andersen and Jens Schouenborg and Raghavendra Selvan and Ole Kiehn}
+    journal={Arxiv},
+    year={2026}}
+```
