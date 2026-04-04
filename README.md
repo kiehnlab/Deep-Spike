@@ -1,20 +1,11 @@
 # DeepSpike
 
-DeepSpike is a foundation model based spike sorting pipeline for large-scale neural activity analysis. This release-oriented repository keeps the original algorithm flow and notebook usage intact, while adding a package layout, reproducible CLI entry points, configuration templates, and standard run outputs.
+DeepSpike is a foundation model based spike sorting pipeline for large-scale neural activity analysis. This release-oriented repository keeps the original algorithm flow and notebook usage intact, while adding a package layout, CLI entry points, configuration templates, and standard run outputs.
 
-## What Changed
-
-- Added a canonical `deepspike/` package for release and installation
-- Preserved root-level imports such as `from utils import encode_func`
-- Added CLI commands for preprocessing, encoding, sorting, comparison, full pipeline execution, and foundation-model training
-- Added `configs/`, `scripts/`, `runs/`, and `pyproject.toml`
-
-The core algorithm design and logical processing flow are intentionally unchanged.
 
 ## Repository Layout
 
 - `deepspike/`: canonical implementation package
-- `clustering.py`, `dataset.py`, `models.py`, `preprocess.py`, `utils.py`: compatibility wrappers for existing notebooks and imports
 - `configs/base.yaml`: baseline runtime configuration
 - `scripts/`: thin helper entry points
 - `models/`: pretrained model checkpoints
@@ -40,24 +31,6 @@ After editable install, the `deepspike` command is available:
 
 ```bash
 deepspike --help
-```
-
-## Legacy Compatibility
-
-Existing notebook imports are still supported:
-
-```python
-from preprocess import preprocess
-from utils import encode_func, output_df, compare_sorters_vivo
-from clustering import make_clusters, draw_clustering
-from models import AE, VAE
-```
-
-New code should prefer package imports:
-
-```python
-from deepspike.pipeline import run_pipeline
-from deepspike.models import VAE
 ```
 
 ## Quick Start
@@ -121,11 +94,6 @@ Typical run artifacts are written under `runs/<name>/`:
 
 * Preprocessed data used for training the foundation model is available for download at [here](https://sid.erda.dk/cgi-sid/ls.py?share_id=FXbopEQZlB)
 
-## Notes
-
-- The release packaging adds an `AE` implementation because the original `utils.py` import surface expected it.
-- The canonical clustering implementation now imports `HDBSCAN` from the standalone package when available, which matches the declared dependency set.
-- Original notebooks remain in place and should continue to work through the root compatibility modules.
 
 ## Citation
 Kindly use the following BibTeX entry if you use the code or data for your work.
