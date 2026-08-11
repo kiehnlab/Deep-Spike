@@ -1,0 +1,11 @@
+method,median_s,mean_s,n_sessions
+ours (GPU),0.159,0.153,12
+ours (CPU),0.154,0.151,12
+ours (CPU) + preprocessing,0.736,0.717,12
+"SimSort (CPU), different 12 sessions",480.6,579.958,12
+combinato,12.885,19.876,12
+tridesclous,6.11,5.67,12
+spykingcircus2,9.21,11.866,5
+tridesclous2,3.07,6.677,12
+kilosort4,9.4,9.747,11
+mountainsort5,1.0,0.978,12

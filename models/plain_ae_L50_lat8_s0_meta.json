@@ -1,0 +1,13 @@
+{
+ "arch": "plain MLP AE",
+ "L": 50,
+ "latent": 8,
+ "epochs": 40,
+ "n_train_events": 2000000,
+ "seed": 0,
+ "loss": "L1",
+ "masked": false,
+ "scale": 0.027806701138615608,
+ "artefact_pp_cutoff": 44.890625,
+ "why": "the mask costs 0.073 on the k-NN probe; see r6_encoder_recipe"
+}

@@ -1,106 +1,59 @@
-# DeepSpike
+# Deep-Spike
 
-DeepSpike is a foundation model based spike sorting pipeline for large-scale neural activity analysis. This release-oriented repository keeps the original algorithm flow and notebook usage intact, while adding a package layout, CLI entry points, configuration templates, and standard run outputs.
+An unsupervised pipeline for single-channel spike sorting. This repository contains the complete
+method described in the paper — nothing more.
 
+```
+band-pass → robust z-score → threshold detection → 50-sample crops
+→ frozen autoencoder latent (8-D) → ISO-SPLIT → refractory peel → unit quality score
+```
 
-## Repository Layout
+One learned component (a plain autoencoder, pretrained once on unlabelled events and then frozen),
+one user-facing parameter (the detection threshold, 4.5 σₙ), no labels or simulator anywhere.
+Pretraining takes ~75 s on one consumer GPU; sorting needs no GPU at all.
 
-- `deepspike/`: canonical implementation package
-- `configs/base.yaml`: baseline runtime configuration
-- `scripts/`: thin helper entry points
-- `models/`: pretrained model checkpoints
-- `notebooks/`: original notebook workflows
-- `runs/`: standard output directory for reproducible runs
-- `tables/`: metrics and recording details
+## Install
 
-## Installation
-
-Install dependencies directly:
-
-```bash
+```
 pip install -r requirements.txt
 ```
 
-Or install as a package:
+(`isosplit6` is the reference ISO-SPLIT implementation; everything else is standard.)
 
-```bash
-pip install -e .
+## Quick start
+
+```python
+import numpy as np
+from deepspike import sort
+
+trace = np.load("my_recording.npy")          # raw 1-D single-channel trace
+out = sort(trace, fs=24000.0, model_path="models/plain_ae_L50_lat8_s0.pt")
+
+out["times"]      # detected event times (samples)
+out["labels"]     # unit label per event (-1 = removed by the refractory peel)
+out["quality"]    # {unit: unsupervised quality score}, higher is better
 ```
 
-After editable install, the `deepspike` command is available:
+Or run the self-contained demo (synthetic trace, no data needed):
 
-```bash
-deepspike --help
+```
+python example.py
 ```
 
-## Quick Start
+To pretrain the encoder on your own corpus (a `.npy` of detected 50-sample events, as produced by
+`deepspike.detect` + `deepspike.extract`):
 
-### 1. Full pipeline
-
-```bash
-python -m deepspike run --config configs/base.yaml --output runs/example_run --data "PATH_TO_RECORDING" --compare
+```
+python train.py my_events.npy my_model.pt
 ```
 
-### 2. Preprocess only
+## Files
 
-```bash
-python -m deepspike preprocess --config configs/base.yaml --output runs/example_preprocess --data "PATH_TO_RECORDING"
-```
+| path | what it is |
+|---|---|
+| `deepspike/core.py` | the entire method, with every deployed constant |
+| `models/plain_ae_L50_lat8_s0.pt` | the pretrained encoder used for every result in the paper (434 KB) |
+| `train.py` | the pretraining recipe (plain L1, Adam 2e-4, 40 epochs) |
+| `example.py` | end-to-end demo on a synthetic trace |
+| `results/` | per-recording numbers behind every table and figure in the paper |
 
-### 3. Encode only
-
-```bash
-python -m deepspike encode --config configs/base.yaml --output runs/example_encode --data "PATH_TO_RECORDING" --model models/model_H_2048L_8_VAE_alldata_0529_shuffle.pt
-```
-
-### 4. Sort saved embeddings
-
-```bash
-python -m deepspike sort --config configs/base.yaml --embeddings runs/example_encode/embeddings.npz --output runs/example_sort --cluster-method gmm --automated bic
-```
-
-### 5. Compare against manual labels
-
-```bash
-python -m deepspike compare --config configs/base.yaml --pred-csv runs/example_sort/pred.csv --output runs/example_compare
-```
-
-### 6. Train foundation model
-
-```bash
-python -m deepspike train-foundation --config configs/base.yaml --output runs/foundation_train --data "PATH_TO_FOUNDATION_PT"
-```
-
-Equivalent helper scripts:
-
-```bash
-python scripts/run_deepspike_pipeline.py --config configs/base.yaml --output runs/example_run --data "PATH_TO_RECORDING"
-python scripts/train_foundation_model.py --config configs/base.yaml --output runs/foundation_train --data "PATH_TO_FOUNDATION_PT"
-```
-
-## Standard Outputs
-
-Typical run artifacts are written under `runs/<name>/`:
-
-- `config.json`
-- `preprocessed.pt`
-- `embeddings.npz`
-- `pred.csv`
-- `predictions.npz`
-- `summary.json`
-- `comparison/performance.csv` when comparison is enabled
-
-## Data 
-
-* Preprocessed data used for training the foundation model is available for download at [here](https://sid.erda.dk/cgi-sid/ls.py?share_id=FXbopEQZlB)
-
-
-## Citation
-Kindly use the following BibTeX entry if you use the code or data for your work.
-```
-@article{qiu2026deep-spike,
-    title={DeepSpike: Foundation Model-based  Pipeline for Large-Scale Spike Sorting of Neural Activity},
-    author={Renxiang Qiu and Michael Andersen and Jens Schouenborg and Raghavendra Selvan and Ole Kiehn}
-    journal={Arxiv},
-    year={2026}}
-```
